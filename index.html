@@ -5,150 +5,359 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HALSA IPE - Clearance Services</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f8fd;color:#24344a}
-header{background:#071b3a;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:48px;height:48px;border:2px solid #80c6ff;border-radius:12px;display:grid;place-items:center;font-size:27px;font-weight:bold;color:#80c6ff}
-.brand h2{margin:0}
-.brand small{display:block;color:#a9d8ff;letter-spacing:2px;margin-top:4px}
-nav a{color:white;text-decoration:none;margin:0 8px;font-size:14px}
-.hero{background:linear-gradient(125deg,#071b3a,#1265b0);color:white;text-align:center;padding:70px 7%}
-.hero h1{font-size:38px;margin:0 0 15px}
-.hero p{max-width:620px;margin:auto;line-height:1.8;color:#e0efff}
-button{cursor:pointer}
-.primary{background:#1684db;color:white;border:0;padding:14px 24px;border-radius:7px;font-weight:bold;margin-top:18px}
-.container{width:90%;max-width:1050px;margin:35px auto}
-.title{text-align:center;color:#071b3a;margin-bottom:24px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
-.card{background:white;padding:24px;border-radius:12px;box-shadow:0 3px 14px #102c5010}
-.card h3{color:#071b3a}
-.icon{font-size:30px}
-.price{font-size:30px;color:#1265b0;font-weight:bold}
-.panel{background:white;padding:25px;border-radius:12px;margin-top:30px;box-shadow:0 3px 14px #102c5010}
-.tabs{display:flex;gap:10px;margin-bottom:20px}
-.tabs button{padding:11px 18px;border:1px solid #cbd7e4;border-radius:7px;background:white}
-.tabs button.active{background:#071b3a;color:white}
-form{max-width:480px}
-label{display:block;font-weight:bold;margin:14px 0 6px;font-size:14px}
-input{width:100%;padding:13px;border:1px solid #cbd7e4;border-radius:7px;font-size:15px}
-.notice{background:#eaf4ff;padding:15px;border-left:4px solid #1265b0;border-radius:5px;line-height:1.7}
-.hidden{display:none}
-footer{background:#071b3a;color:white;text-align:center;padding:30px 7%;margin-top:45px;line-height:1.8}
-footer a{color:#9bd4ff}
-@media(max-width:600px){.hero h1{font-size:29px}nav{width:100%}}
+:root {
+  --navy:#09254a;
+  --blue:#1769aa;
+  --light:#eaf4ff;
+  --white:#fff;
+  --muted:#65758a;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  color:#172b45;
+  background:#f4f8fc;
+}
+header {
+  background:var(--navy);
+  color:white;
+  padding:18px 6%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.brand {font-size:23px;font-weight:bold}
+.brand small {display:block;font-size:10px;letter-spacing:3px;color:#b8d9ff}
+nav a {color:white;text-decoration:none;margin-left:15px;font-size:14px}
+.hero {
+  background:linear-gradient(120deg,#09254a,#1769aa);
+  color:white;
+  padding:65px 7%;
+  text-align:center;
+}
+.hero h1 {font-size:36px;margin:0 0 15px}
+.hero p {max-width:600px;margin:0 auto 22px;line-height:1.7}
+.price {font-size:30px;font-weight:bold;color:#c8e5ff}
+.container {max-width:950px;margin:30px auto;padding:0 16px}
+.card {
+  background:white;
+  padding:25px;
+  border-radius:14px;
+  box-shadow:0 5px 20px #09254a10;
+  margin-bottom:22px;
+}
+h2 {color:var(--navy);margin-top:0}
+input {
+  width:100%;
+  padding:13px;
+  margin:7px 0 15px;
+  border:1px solid #ccd8e5;
+  border-radius:8px;
+  font-size:15px;
+}
+button {
+  border:0;
+  border-radius:8px;
+  padding:13px 18px;
+  background:var(--blue);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  font-size:15px;
+}
+button:disabled {opacity:.6}
+.secondary {background:var(--navy)}
+.tabs {display:flex;gap:8px;margin-bottom:20px}
+.tabs button {flex:1}
+.message {padding:12px;border-radius:8px;margin:12px 0;display:none;line-height:1.5}
+.error {background:#ffe8e8;color:#9c1c1c}
+.success {background:#e5f8ec;color:#146b35}
+.muted {color:var(--muted);font-size:13px;line-height:1.6}
+.hidden {display:none!important}
+.balance {
+  background:var(--navy);
+  color:white;
+  padding:25px;
+  border-radius:12px;
+}
+.balance strong {font-size:30px;display:block;margin-top:10px}
+footer {
+  background:var(--navy);
+  color:white;
+  text-align:center;
+  padding:25px;
+  margin-top:40px;
+  line-height:1.8;
+}
+a {color:var(--blue)}
 </style>
 </head>
 <body>
+
 <header>
-<div class="brand">
-<div class="logo">H</div>
-<div><h2>HALSA IPE</h2><small>CLEARANCE SERVICES</small></div>
-</div>
-<nav>
-<a href="#home">Home</a>
-<a href="#services">Services</a>
-<a href="#account">Account</a>
-<a href="#contact">Contact</a>
-</nav>
+  <div class="brand">🛡 HALSA IPE
+    <small>CLEARANCE SERVICES</small>
+  </div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#account">My Account</a>
+    <a href="#support">Support</a>
+  </nav>
 </header>
 
 <section class="hero" id="home">
-<h1>Welcome to HALSA IPE</h1>
-<p>Your trusted destination for IPE clearance services. Create an account, manage your wallet and follow your clearance requests conveniently.</p>
-<button class="primary" onclick="document.getElementById('account').scrollIntoView({behavior:'smooth'})">Get Started</button>
+  <h1>Welcome to HALSA IPE</h1>
+  <p>Your trusted platform for IPE clearance services.
+  Create an account to access your customer dashboard.</p>
+  <div class="price">₦400 <span style="font-size:15px">per request</span></div>
+  <p class="muted" style="color:#d9eaff">Service processing will be enabled after provider integration.</p>
 </section>
 
-<section class="container" id="services">
-<h2 class="title">Our Services</h2>
-<div class="cards">
-<div class="card"><div class="icon">🛡️</div><h3>IPE Clearance</h3><p>Submit your IPE tracking ID for a clearance request.</p></div>
-<div class="card"><div class="icon">💳</div><h3>Wallet Funding</h3><p>Manage your account balance and payment transactions.</p></div>
-<div class="card"><div class="icon">📋</div><h3>Request Tracking</h3><p>Follow the progress of your submitted requests.</p></div>
-</div>
+<main class="container">
+
+<section class="card" id="account">
+  <div id="authArea">
+    <h2>Customer Account</h2>
+    <div class="tabs">
+      <button id="loginTab" onclick="showForm('login')">Login</button>
+      <button id="registerTab" class="secondary" onclick="showForm('register')">Register</button>
+    </div>
+
+    <div id="notice" class="message"></div>
+
+    <form id="registerForm" class="hidden">
+      <label>Full name</label>
+      <input id="regName" type="text" placeholder="Enter your full name" required>
+      <label>Phone number</label>
+      <input id="regPhone" type="tel" placeholder="Enter your phone number" required>
+      <label>Email address</label>
+      <input id="regEmail" type="email" placeholder="Enter your email" required>
+      <label>Password</label>
+      <input id="regPassword" type="password" minlength="8" placeholder="At least 8 characters" required>
+      <button id="registerButton" type="submit">Create Account</button>
+      <p class="muted">You may need to confirm your email before logging in.</p>
+    </form>
+
+    <form id="loginForm">
+      <label>Email address</label>
+      <input id="loginEmail" type="email" placeholder="Enter your email" required>
+      <label>Password</label>
+      <input id="loginPassword" type="password" placeholder="Enter your password" required>
+      <button id="loginButton" type="submit">Login</button>
+    </form>
+  </div>
+
+  <div id="dashboard" class="hidden">
+    <h2>Customer Dashboard</h2>
+    <p>Welcome, <strong id="customerName">Customer</strong></p>
+    <div class="balance">
+      Available wallet balance
+      <strong id="walletBalance">₦0.00</strong>
+    </div>
+    <div style="margin-top:20px">
+      <p><strong>Email:</strong> <span id="customerEmail"></span></p>
+      <p><strong>Phone:</strong> <span id="customerPhone">Not provided</span></p>
+      <p><strong>Account:</strong> Registered</p>
+    </div>
+    <div class="message success" style="display:block">
+      Your account is connected. Wallet funding and IPE processing will be enabled in a later integration stage.
+    </div>
+    <button class="secondary" onclick="logout()">Logout</button>
+  </div>
 </section>
 
-<section class="container">
-<div class="card" style="text-align:center">
-<h2>Simple and Transparent Pricing</h2>
-<div class="price">₦400</div>
-<p>Per IPE clearance request</p>
-</div>
+<section class="card">
+  <h2>Our Service</h2>
+  <p>HALSA IPE provides an online platform for IPE clearance requests.</p>
+  <p><strong>Current displayed service price: ₦400</strong></p>
+  <p class="muted">Actual clearance submission is not yet enabled. Please wait until the official provider integration is completed.</p>
 </section>
 
-<section class="container panel" id="account">
-<h2>Customer Account</h2>
-<div class="tabs">
-<button id="loginTab" class="active" onclick="showForm('login')">Login</button>
-<button id="registerTab" onclick="showForm('register')">Create Account</button>
-</div>
-<form id="loginForm" onsubmit="demo(event)">
-<h3>Welcome Back</h3>
-<label>Email address</label>
-<input type="email" required placeholder="Enter your email">
-<label>Password</label>
-<input type="password" required placeholder="Enter your password">
-<button class="primary" type="submit">Login</button>
-</form>
-<form id="registerForm" class="hidden" onsubmit="demo(event)">
-<h3>Create Your Account</h3>
-<label>Full name</label>
-<input type="text" required placeholder="Enter your full name">
-<label>Phone number</label>
-<input type="tel" required placeholder="Enter your phone number">
-<label>Email address</label>
-<input type="email" required placeholder="Enter your email">
-<label>Password</label>
-<input type="password" minlength="8" required placeholder="Create a password">
-<label>Referral code (optional)</label>
-<input type="text" placeholder="Enter referral code">
-<button class="primary" type="submit">Create Account</button>
-</form>
-<p class="notice">Website preview only. Real registration, login and payments will be securely connected later. Do not enter real personal information here.</p>
+<section class="card" id="support">
+  <h2>Customer Support</h2>
+  <p>WhatsApp: <a href="https://wa.me/2349063128821">09063128821</a></p>
+  <p>Phone: <a href="tel:+2348141249575">08141249575</a></p>
+  <p>Email: <a href="mailto:hanifgayu4124@gmail.com">hanifgayu4124@gmail.com</a></p>
 </section>
 
-<section class="container panel">
-<h2>Customer Dashboard Preview</h2>
-<div class="cards">
-<div class="card"><h3>Wallet Balance</h3><div class="price">₦0.00</div></div>
-<div class="card"><h3>IPE Requests</h3><div class="price">0</div></div>
-<div class="card"><h3>Request Status</h3><p>Pending | Processing | Successful | Failed</p></div>
-</div>
-</section>
+</main>
 
-<section class="container panel">
-<h2>Admin Dashboard Preview</h2>
-<p>Secure administration area for authorised administrators.</p>
-<div class="cards">
-<div class="card"><h3>Customers</h3><p>Registration and verification</p></div>
-<div class="card"><h3>Deposits</h3><p>Payment and wallet records</p></div>
-<div class="card"><h3>Requests</h3><p>IPE request monitoring</p></div>
-<div class="card"><h3>Reports</h3><p>Revenue and transaction reports</p></div>
-</div>
-<p class="notice">Admin access will be secured separately. This is only a preview.</p>
-</section>
-
-<footer id="contact">
-<h2>HALSA IPE</h2>
-<p>CLEARANCE SERVICES</p>
-<p>WhatsApp: <a href="https://wa.me/2349063128821">09063128821</a></p>
-<p>Phone: 08141249575</p>
-<p>Email: hanifgayu4124@gmail.com</p>
-<p>© 2026 HALSA IPE. All rights reserved.</p>
+<footer>
+  <strong>HALSA IPE - CLEARANCE SERVICES</strong><br>
+  Secure and reliable customer service.<br>
+  © 2026 HALSA IPE. All rights reserved.
 </footer>
 
 <script>
-function showForm(type){
-document.getElementById('loginForm').classList.toggle('hidden',type!=='login');
-document.getElementById('registerForm').classList.toggle('hidden',type!=='register');
-document.getElementById('loginTab').classList.toggle('active',type==='login');
-document.getElementById('registerTab').classList.toggle('active',type==='register');
+const SUPABASE_URL = "https://nydkdbbgyobusllnxhfo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_l_Z-fdh9ZDVJJLK1N-OJLA___nWMudO";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const notice = document.getElementById("notice");
+
+function showMessage(message, type) {
+  notice.textContent = message;
+  notice.className = "message " + type;
+  notice.style.display = "block";
 }
-function demo(event){
-event.preventDefault();
-alert('This is a preview. Real account services will be connected later.');
+
+function showForm(type) {
+  document.getElementById("loginForm").classList.toggle("hidden", type !== "login");
+  document.getElementById("registerForm").classList.toggle("hidden", type !== "register");
+  document.getElementById("loginTab").className = type === "login" ? "" : "secondary";
+  document.getElementById("registerTab").className = type === "register" ? "" : "secondary";
+  notice.style.display = "none";
 }
+
+document.getElementById("registerForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const button = document.getElementById("registerButton");
+  button.disabled = true;
+  button.textContent = "Creating account...";
+
+  const fullName = document.getElementById("regName").value.trim();
+  const phone = document.getElementById("regPhone").value.trim();
+  const email = document.getElementById("regEmail").value.trim();
+  const password = document.getElementById("regPassword").value;
+
+  try {
+    const {data, error} = await db.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+          phone: phone
+        },
+        emailRedirectTo: window.location.origin
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      await saveProfile(fullName, phone);
+      await loadDashboard();
+    } else {
+      showMessage(
+        "Registration submitted! Please check your email and confirm your account before logging in.",
+        "success"
+      );
+      showForm("login");
+    }
+
+  } catch (error) {
+    showMessage(error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Create Account";
+  }
+});
+
+document.getElementById("loginForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const button = document.getElementById("loginButton");
+  button.disabled = true;
+  button.textContent = "Logging in...";
+
+  try {
+    const {error} = await db.auth.signInWithPassword({
+      email: document.getElementById("loginEmail").value.trim(),
+      password: document.getElementById("loginPassword").value
+    });
+
+    if (error) throw error;
+    await loadDashboard();
+
+  } catch (error) {
+    showMessage(error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Login";
+  }
+});
+
+async function saveProfile(fullName, phone) {
+  const {data:{user}} = await db.auth.getUser();
+  if (!user) return;
+
+  const {error} = await db.from("profiles")
+    .update({
+      full_name: fullName,
+      phone: phone
+    })
+    .eq("id", user.id);
+
+  if (error) throw error;
+}
+
+async function loadDashboard() {
+  const {data:{user}, error:userError} = await db.auth.getUser();
+
+  if (userError || !user) return;
+
+  document.getElementById("authArea").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+
+  const {data:profile} = await db.from("profiles")
+    .select("full_name, phone")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  document.getElementById("customerName").textContent =
+    profile?.full_name || user.user_metadata?.full_name || "Customer";
+
+  document.getElementById("customerEmail").textContent = user.email || "";
+  document.getElementById("customerPhone").textContent =
+    profile?.phone || user.user_metadata?.phone || "Not provided";
+
+  const {data:wallet, error:walletError} = await db.from("wallets")
+    .select("balance_kobo")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (walletError) {
+    document.getElementById("walletBalance").textContent = "Unavailable";
+  } else {
+    const amount = Number(wallet?.balance_kobo || 0) / 100;
+    document.getElementById("walletBalance").textContent =
+      "₦" + amount.toLocaleString("en-NG", {
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+      });
+  }
+}
+
+async function logout() {
+  await db.auth.signOut();
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("authArea").classList.remove("hidden");
+  showForm("login");
+  showMessage("You have logged out successfully.", "success");
+}
+
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_IN" && session) {
+    setTimeout(() => loadDashboard(), 0);
+  }
+});
+
+(async function start() {
+  const {data:{session}} = await db.auth.getSession();
+  if (session) await loadDashboard();
+})();
 </script>
+
 </body>
 </html>
