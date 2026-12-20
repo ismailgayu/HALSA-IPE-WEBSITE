@@ -302,62 +302,66 @@ async function saveProfile(fullName, phone) {
   if (error) throw error;
 }
 
+
 async function loadDashboard() {
-  const {data:{user}, error:userError} = await db.auth.getUser();
+  const { data: { user }, error: userError } =
+    await db.auth.getUser();
 
   if (userError || !user) return;
 
   document.getElementById("authArea").classList.add("hidden");
   document.getElementById("dashboard").classList.remove("hidden");
 
-  const {data:profile} = await db.from("profiles")
+  const fullName = user.user_metadata?.full_name || "";
+  const phone = user.user_metadata?.phone || "";
+
+  // Save registration details into the customer profile
+  if (fullName || phone) {
+    const updates = {};
+    if (fullName) updates.full_name = fullName;
+    if (phone) updates.phone = phone;
+
+    const { error: saveError } = await db
+      .from("profiles")
+      .update(updates)
+      .eq("id", user.id);
+
+    if (saveError) {
+      console.error("Profile update failed:", saveError);
+    }
+  }
+
+  const { data: profile, error: profileError } = await db
+    .from("profiles")
     .select("full_name, phone")
     .eq("id", user.id)
     .maybeSingle();
 
   document.getElementById("customerName").textContent =
-    profile?.full_name || user.user_metadata?.full_name || "Customer";
+    profile?.full_name || fullName || "Customer";
 
-  document.getElementById("customerEmail").textContent = user.email || "";
+  document.getElementById("customerEmail").textContent =
+    user.email || "";
+
   document.getElementById("customerPhone").textContent =
-    profile?.phone || user.user_metadata?.phone || "Not provided";
+    profile?.phone || phone || "Not provided";
 
-  const {data:wallet, error:walletError} = await db.from("wallets")
+  const { data: wallet, error: walletError } = await db
+    .from("wallets")
     .select("balance_kobo")
     .eq("user_id", user.id)
     .maybeSingle();
 
   if (walletError) {
-    document.getElementById("walletBalance").textContent = "Unavailable";
+    console.error("Wallet loading failed:", walletError);
+    document.getElementById("walletBalance").textContent =
+      "Unavailable";
   } else {
     const amount = Number(wallet?.balance_kobo || 0) / 100;
     document.getElementById("walletBalance").textContent =
       "₦" + amount.toLocaleString("en-NG", {
-        minimumFractionDigits:2,
-        maximumFractionDigits:2
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
       });
   }
 }
-
-async function logout() {
-  await db.auth.signOut();
-  document.getElementById("dashboard").classList.add("hidden");
-  document.getElementById("authArea").classList.remove("hidden");
-  showForm("login");
-  showMessage("You have logged out successfully.", "success");
-}
-
-db.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_IN" && session) {
-    setTimeout(() => loadDashboard(), 0);
-  }
-});
-
-(async function start() {
-  const {data:{session}} = await db.auth.getSession();
-  if (session) await loadDashboard();
-})();
-</script>
-
-</body>
-</html>
