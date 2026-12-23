@@ -25,6 +25,10 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .message{padding:12px;border-radius:7px;margin:12px 0;background:#e8f3ff;overflow-wrap:anywhere}
 .deposit-info{background:#e8f3ff;padding:15px;border-radius:9px;margin-top:12px}
 .status{display:inline-block;background:#fff0cc;color:#805600;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.history-item{padding:14px 0;border-bottom:1px solid #dce5ef;overflow-wrap:anywhere}
+.history-item:last-child{border-bottom:0}
+.history-item p{margin:7px 0;font-size:14px}
+.history-amount{font-size:19px;color:#0755a5;font-weight:bold}
 footer{text-align:center;padding:25px;color:#52647d;font-size:13px}
 a{color:#0755a5}
 </style>
@@ -110,12 +114,13 @@ a{color:#0755a5}
 <p><small>Bank transfers will become available after our payment partner is connected. Please do not transfer money to an unofficial account.</small></p>
 </div>
 
-<!-- DEPOSIT HISTORY -->
+<!-- CUSTOMER DEPOSIT HISTORY -->
 <div class="card">
-<h2>Deposit History</h2>
-<p>Your deposit transactions will appear here.</p>
-<div class="deposit-info">
-<p>No deposit transactions yet.</p>
+<h2>My Deposit History</h2>
+<p>View your previous wallet deposits.</p>
+
+<div id="depositHistoryList" class="deposit-info">
+Loading deposit history...
 </div>
 </div>
 
@@ -240,6 +245,61 @@ async function login() {
   }
 }
 
+async function loadDepositHistory(userId) {
+  const box = document.getElementById("depositHistoryList");
+  box.textContent = "Loading deposit history...";
+
+  try {
+    const { data, error } = await db
+      .from("deposits")
+      .select("id, amount_kobo, payment_reference, status, created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(20);
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      box.textContent = "No deposit transactions yet.";
+      return;
+    }
+
+    box.replaceChildren();
+
+    data.forEach(deposit => {
+      const item = document.createElement("div");
+      item.className = "history-item";
+
+      const amount = document.createElement("div");
+      amount.className = "history-amount";
+      amount.textContent = "₦" +
+        (Number(deposit.amount_kobo || 0) / 100).toLocaleString("en-NG", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+
+      const status = document.createElement("p");
+      status.textContent = "Status: " + (deposit.status || "Unknown");
+
+      const reference = document.createElement("p");
+      reference.textContent =
+        "Reference: " + (deposit.payment_reference || "Not available");
+
+      const date = document.createElement("p");
+      date.textContent = deposit.created_at
+        ? "Date: " + new Date(deposit.created_at).toLocaleString("en-NG")
+        : "Date unavailable";
+
+      item.append(amount, status, reference, date);
+      box.appendChild(item);
+    });
+
+  } catch (error) {
+    console.error("Deposit history error:", error);
+    box.textContent = "Unable to load deposit history. Please try again.";
+  }
+}
+
 async function loadDashboard() {
   const { data: { user }, error: userError } = await db.auth.getUser();
 
@@ -297,6 +357,8 @@ async function loadDashboard() {
         maximumFractionDigits: 2
       });
   }
+
+  await loadDepositHistory(user.id);
 }
 
 async function logout() {
