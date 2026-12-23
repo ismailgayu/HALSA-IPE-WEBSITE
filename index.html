@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HALSA IPE - Clearance Services</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f5fb;color:#172b4d}
@@ -17,14 +19,17 @@ h2{color:#082657;margin-top:0}
 input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd5e2;border-radius:7px;font-size:15px}
 button{width:100%;padding:14px;background:#0755a5;color:white;border:0;border-radius:7px;font-size:16px;font-weight:bold;margin-top:10px}
 button.secondary{background:#e5f2ff;color:#0755a5}
-button:disabled{opacity:.6}
+button:disabled{opacity:.6;cursor:not-allowed}
 .hidden{display:none}
 .price{font-size:28px;color:#0755a5;font-weight:bold}
 .message{padding:12px;border-radius:7px;margin:12px 0;background:#e8f3ff;overflow-wrap:anywhere}
+.deposit-info{background:#e8f3ff;padding:15px;border-radius:9px;margin-top:12px}
+.status{display:inline-block;background:#fff0cc;color:#805600;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:bold}
 footer{text-align:center;padding:25px;color:#52647d;font-size:13px}
 a{color:#0755a5}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -33,6 +38,7 @@ a{color:#0755a5}
 </header>
 
 <main>
+
 <div id="authArea">
 <div class="card">
 <h2>Welcome to HALSA IPE</h2>
@@ -61,6 +67,7 @@ a{color:#0755a5}
 </div>
 
 <div id="dashboard" class="hidden">
+
 <div class="card">
 <h2>Customer Dashboard</h2>
 <p>Welcome, <strong id="customerName">Customer</strong></p>
@@ -72,7 +79,44 @@ a{color:#0755a5}
 <h2>My Wallet</h2>
 <p class="price" id="walletBalance">Loading...</p>
 <p>Your wallet balance</p>
-<p>Wallet deposits are not yet available. Please wait until payment integration is completed.</p>
+</div>
+
+<!-- CUSTOMER DEPOSIT PAGE -->
+<div class="card">
+<h2>Deposit Funds</h2>
+<p>Add money to your HALSA IPE wallet to pay for clearance services.</p>
+
+<label for="depositAmount"><strong>Deposit amount (₦)</strong></label>
+<input id="depositAmount" type="number" min="100" placeholder="Enter amount">
+
+<div class="deposit-info">
+<h3>Dedicated Bank Account</h3>
+<p>Your personal deposit account will appear here after payment integration is completed.</p>
+<p><strong>Bank:</strong> Not available yet</p>
+<p><strong>Account name:</strong> Not available yet</p>
+<p><strong>Account number:</strong> Not available yet</p>
+<span class="status">Payment integration pending</span>
+</div>
+
+<p><strong>How deposits will work:</strong></p>
+<ol>
+<li>Your dedicated account number will be displayed here.</li>
+<li>Transfer money from your bank app.</li>
+<li>Your payment will be confirmed automatically.</li>
+<li>Your HALSA IPE wallet will be credited.</li>
+</ol>
+
+<button disabled>Deposits Coming Soon</button>
+<p><small>Bank transfers will become available after our payment partner is connected. Please do not transfer money to an unofficial account.</small></p>
+</div>
+
+<!-- DEPOSIT HISTORY -->
+<div class="card">
+<h2>Deposit History</h2>
+<p>Your deposit transactions will appear here.</p>
+<div class="deposit-info">
+<p>No deposit transactions yet.</p>
+</div>
 </div>
 
 <div class="card">
@@ -90,6 +134,7 @@ a{color:#0755a5}
 
 <button onclick="logout()">Logout</button>
 <div id="dashboardMessage" class="message hidden"></div>
+
 </div>
 </main>
 
@@ -253,36 +298,6 @@ async function loadDashboard() {
       });
   }
 }
-
-async function logout() {
-  const { error } = await db.auth.signOut();
-
-  if (error) {
-    showMessage("dashboardMessage", error.message);
-    return;
-  }
-
-  document.getElementById("dashboard").classList.add("hidden");
-  document.getElementById("authArea").classList.remove("hidden");
-  showForm("login");
-  showMessage("authMessage", "You have logged out successfully.");
-}
-
-(async function start() {
-  const { data: { session } } = await db.auth.getSession();
-  if (session) await loadDashboard();
-})();
-
-db.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_OUT") {
-    document.getElementById("dashboard").classList.add("hidden");
-    document.getElementById("authArea").classList.remove("hidden");
-  }
-});
-</script>
-
-</body>
-</html>}
 
 async function logout() {
   const { error } = await db.auth.signOut();
