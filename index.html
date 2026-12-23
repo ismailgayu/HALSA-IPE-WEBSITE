@@ -13,7 +13,7 @@ body{margin:0;font-family:Arial,sans-serif;background:#f1f5fb;color:#172b4d}
 header{background:#071d49;color:white;padding:22px;text-align:center}
 header h1{margin:0;font-size:27px}
 header p{color:#a9d9ff;margin:6px}
-main{max-width:600px;margin:25px auto;padding:15px}
+main{max-width:700px;margin:25px auto;padding:15px}
 .card{background:white;padding:22px;border-radius:13px;margin-bottom:18px;box-shadow:0 3px 14px #00000012}
 h2{color:#082657;margin-top:0}
 input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd5e2;border-radius:7px;font-size:15px}
@@ -29,6 +29,12 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .history-item:last-child{border-bottom:0}
 .history-item p{margin:7px 0;font-size:14px}
 .history-amount{font-size:19px;color:#0755a5;font-weight:bold}
+.admin-heading{background:#071d49;color:white;padding:15px;border-radius:9px;margin-bottom:15px}
+.admin-heading h2{color:white;margin:0}
+.admin-item{padding:15px 0;border-bottom:1px solid #dce5ef;overflow-wrap:anywhere}
+.admin-item:last-child{border-bottom:0}
+.admin-item p{font-size:14px;margin:7px 0}
+.admin-label{font-weight:bold;color:#082657}
 footer{text-align:center;padding:25px;color:#52647d;font-size:13px}
 a{color:#0755a5}
 </style>
@@ -79,6 +85,24 @@ a{color:#0755a5}
 <p>Phone: <span id="customerPhone"></span></p>
 </div>
 
+<!-- ADMIN DEPOSIT MANAGEMENT -->
+<div id="adminPanel" class="card hidden">
+<div class="admin-heading">
+<h2>Admin Deposit Management</h2>
+<p>HALSA IPE administrator area</p>
+</div>
+
+<p><strong>All customer deposits</strong></p>
+<p>Review deposit amounts, references, dates and payment statuses.</p>
+
+<button id="refreshAdminButton" onclick="loadAdminDeposits()">Refresh Deposit Records</button>
+
+<div id="adminDepositMessage" class="message hidden"></div>
+<div id="adminDepositList" class="deposit-info">
+Loading deposit records...
+</div>
+</div>
+
 <div class="card">
 <h2>My Wallet</h2>
 <p class="price" id="walletBalance">Loading...</p>
@@ -118,7 +142,6 @@ a{color:#0755a5}
 <div class="card">
 <h2>My Deposit History</h2>
 <p>View your previous wallet deposits.</p>
-
 <div id="depositHistoryList" class="deposit-info">
 Loading deposit history...
 </div>
@@ -300,6 +323,115 @@ async function loadDepositHistory(userId) {
   }
 }
 
+async function loadAdminDeposits() {
+  const box = document.getElementById("adminDepositList");
+  const button = document.getElementById("refreshAdminButton");
+
+  box.textContent = "Loading deposit records...";
+  hideMessage("adminDepositMessage");
+  button.disabled = true;
+  button.textContent = "Refreshing...";
+
+  try {
+    // Confirm the current signed-in user still has the admin role.
+    const { data: { user }, error: userError } = await db.auth.getUser();
+
+    if (userError || !user || user.app_metadata?.role !== "admin") {
+      throw new Error("Admin permission not found. Please log out and log in again.");
+    }
+
+    const { data: deposits, error } = await db
+      .from("deposits")
+      .select("id, user_id, amount_kobo, payment_reference, status, created_at")
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (error) throw error;
+
+    if (!deposits || deposits.length === 0) {
+      box.textContent = "No customer deposit records have been received yet.";
+      return;
+    }
+
+    // Look up customer profile details separately.
+    const customerIds = [...new Set(deposits.map(item => item.user_id).filter(Boolean))];
+    let profilesById = {};
+
+    if (customerIds.length > 0) {
+      const { data: profiles, error: profileError } = await db
+        .from("profiles")
+        .select("id, full_name, phone")
+        .in("id", customerIds);
+
+      if (!profileError && profiles) {
+        profiles.forEach(profile => {
+          profilesById[profile.id] = profile;
+        });
+      } else if (profileError) {
+        console.warn("Customer profile details unavailable:", profileError);
+      }
+    }
+
+    box.replaceChildren();
+
+    deposits.forEach(deposit => {
+      const item = document.createElement("div");
+      item.className = "admin-item";
+
+      const profile = profilesById[deposit.user_id] || {};
+      const amount = Number(deposit.amount_kobo || 0) / 100;
+
+      const name = document.createElement("p");
+      name.innerHTML = '<span class="admin-label">Customer:</span> ';
+      name.appendChild(document.createTextNode(profile.full_name || "Name unavailable"));
+
+      const phone = document.createElement("p");
+      phone.innerHTML = '<span class="admin-label">Phone:</span> ';
+      phone.appendChild(document.createTextNode(profile.phone || "Not available"));
+
+      const userId = document.createElement("p");
+      userId.innerHTML = '<span class="admin-label">Customer ID:</span> ';
+      userId.appendChild(document.createTextNode(deposit.user_id || "Not available"));
+
+      const amountLine = document.createElement("p");
+      amountLine.innerHTML = '<span class="admin-label">Amount:</span> ';
+      amountLine.appendChild(document.createTextNode("₦" + amount.toLocaleString("en-NG", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })));
+
+      const reference = document.createElement("p");
+      reference.innerHTML = '<span class="admin-label">Payment reference:</span> ';
+      reference.appendChild(document.createTextNode(deposit.payment_reference || "Not available"));
+
+      const status = document.createElement("p");
+      status.innerHTML = '<span class="admin-label">Status:</span> ';
+      status.appendChild(document.createTextNode(deposit.status || "Unknown"));
+
+      const date = document.createElement("p");
+      date.innerHTML = '<span class="admin-label">Date:</span> ';
+      date.appendChild(document.createTextNode(
+        deposit.created_at
+          ? new Date(deposit.created_at).toLocaleString("en-NG")
+          : "Not available"
+      ));
+
+      item.append(name, phone, userId, amountLine, reference, status, date);
+      box.appendChild(item);
+    });
+
+    showMessage("adminDepositMessage", "Showing " + deposits.length + " deposit record(s).");
+
+  } catch (error) {
+    console.error("Admin deposits error:", error);
+    box.textContent = "Unable to load deposit records.";
+    showMessage("adminDepositMessage", error.message || "Please check your admin access and database permissions.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Refresh Deposit Records";
+  }
+}
+
 async function loadDashboard() {
   const { data: { user }, error: userError } = await db.auth.getUser();
 
@@ -312,6 +444,10 @@ async function loadDashboard() {
 
   document.getElementById("authArea").classList.add("hidden");
   document.getElementById("dashboard").classList.remove("hidden");
+
+  // Show the admin panel only for an account with the admin role.
+  const isAdmin = user.app_metadata?.role === "admin";
+  document.getElementById("adminPanel").classList.toggle("hidden", !isAdmin);
 
   const fullName = user.user_metadata?.full_name || "";
   const phone = user.user_metadata?.phone || "";
@@ -359,6 +495,10 @@ async function loadDashboard() {
   }
 
   await loadDepositHistory(user.id);
+
+  if (isAdmin) {
+    await loadAdminDeposits();
+  }
 }
 
 async function logout() {
@@ -370,6 +510,7 @@ async function logout() {
   }
 
   document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("adminPanel").classList.add("hidden");
   document.getElementById("authArea").classList.remove("hidden");
   showForm("login");
   showMessage("authMessage", "You have logged out successfully.");
@@ -383,6 +524,7 @@ async function logout() {
 db.auth.onAuthStateChange((event, session) => {
   if (event === "SIGNED_OUT") {
     document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("adminPanel").classList.add("hidden");
     document.getElementById("authArea").classList.remove("hidden");
   }
 });
