@@ -10,30 +10,35 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f5fb;color:#172b4d}
-header{background:#071d49;color:white;padding:22px;text-align:center}
-header h1{margin:0;font-size:27px}
-header p{color:#a9d9ff;margin:6px}
-main{max-width:700px;margin:25px auto;padding:15px}
-.card{background:white;padding:22px;border-radius:13px;margin-bottom:18px;box-shadow:0 3px 14px #00000012}
+header{background:#071d49;color:white;padding:15px;display:flex;align-items:center;gap:15px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;color:#a9d9ff;font-size:12px}
+.menu-button{width:43px;height:43px;margin:0;padding:0;background:#12366b;font-size:25px;flex-shrink:0}
+main{max-width:700px;margin:20px auto;padding:15px}
+.card{background:white;padding:21px;border-radius:13px;margin-bottom:17px;box-shadow:0 3px 14px #00000012}
 h2{color:#082657;margin-top:0}
 input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd5e2;border-radius:7px;font-size:15px}
 button{width:100%;padding:14px;background:#0755a5;color:white;border:0;border-radius:7px;font-size:16px;font-weight:bold;margin-top:10px}
 button.secondary{background:#e5f2ff;color:#0755a5}
-button:disabled{opacity:.6;cursor:not-allowed}
-.hidden{display:none}
-.price{font-size:28px;color:#0755a5;font-weight:bold}
+button:disabled{opacity:.6}
+.hidden{display:none!important}
+.price{font-size:29px;color:#0755a5;font-weight:bold}
 .message{padding:12px;border-radius:7px;margin:12px 0;background:#e8f3ff;overflow-wrap:anywhere}
-.deposit-info{background:#e8f3ff;padding:15px;border-radius:9px;margin-top:12px}
+.deposit-info{background:#e8f3ff;padding:15px;border-radius:9px;margin-top:12px;overflow-wrap:anywhere}
 .status{display:inline-block;background:#fff0cc;color:#805600;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:bold}
-.history-item{padding:14px 0;border-bottom:1px solid #dce5ef;overflow-wrap:anywhere}
-.history-item:last-child{border-bottom:0}
-.history-item p{margin:7px 0;font-size:14px}
+.history-item,.admin-item{padding:14px 0;border-bottom:1px solid #dce5ef;overflow-wrap:anywhere}
+.history-item:last-child,.admin-item:last-child{border-bottom:0}
+.history-item p,.admin-item p{margin:7px 0;font-size:14px}
 .history-amount{font-size:19px;color:#0755a5;font-weight:bold}
+.menu-panel{position:fixed;top:73px;left:0;width:280px;max-width:85%;height:calc(100vh - 73px);background:white;z-index:10;box-shadow:5px 5px 20px #0002;padding:18px;overflow-y:auto}
+.menu-panel button{margin:5px 0;text-align:left;background:white;color:#17345c;border-bottom:1px solid #e1e8f1;border-radius:5px}
+.menu-panel button:hover{background:#e8f3ff}
+.menu-title{font-weight:bold;color:#0755a5;margin:10px 0 15px}
+.menu-overlay{position:fixed;inset:73px 0 0;background:#0005;z-index:8}
+.page-title{font-size:23px;margin-bottom:8px}
+.account-number{font-size:22px;font-weight:bold;color:#0755a5;overflow-wrap:anywhere}
 .admin-heading{background:#071d49;color:white;padding:15px;border-radius:9px;margin-bottom:15px}
 .admin-heading h2{color:white;margin:0}
-.admin-item{padding:15px 0;border-bottom:1px solid #dce5ef;overflow-wrap:anywhere}
-.admin-item:last-child{border-bottom:0}
-.admin-item p{font-size:14px;margin:7px 0}
 .admin-label{font-weight:bold;color:#082657}
 footer{text-align:center;padding:25px;color:#52647d;font-size:13px}
 a{color:#0755a5}
@@ -43,12 +48,28 @@ a{color:#0755a5}
 <body>
 
 <header>
+<button class="menu-button hidden" id="menuButton" onclick="toggleMenu()" aria-label="Open menu">☰</button>
+<div>
 <h1>HALSA IPE</h1>
 <p>CLEARANCE SERVICES</p>
+</div>
 </header>
+
+<div id="menuOverlay" class="menu-overlay hidden" onclick="closeMenu()"></div>
+
+<nav id="menuPanel" class="menu-panel hidden">
+<div class="menu-title">HALSA IPE MENU</div>
+<button onclick="navigate('home')">⌂ &nbsp; Home</button>
+<button onclick="navigate('ipe')">✓ &nbsp; IPE Clearance</button>
+<button onclick="navigate('deposit')">₦ &nbsp; Deposit Funds</button>
+<button onclick="navigate('history')">▤ &nbsp; Deposit History</button>
+<button id="adminMenuButton" class="hidden" onclick="navigate('admin')">⚙ &nbsp; Admin Dashboard</button>
+<button onclick="logout()">↪ &nbsp; Logout</button>
+</nav>
 
 <main>
 
+<!-- AUTHENTICATION -->
 <div id="authArea">
 <div class="card">
 <h2>Welcome to HALSA IPE</h2>
@@ -76,54 +97,82 @@ a{color:#0755a5}
 </div>
 </div>
 
-<div id="dashboard" class="hidden">
-
+<!-- CUSTOMER HOME -->
+<section id="homePage" class="hidden">
 <div class="card">
-<h2>Customer Dashboard</h2>
+<h2 class="page-title">Home</h2>
 <p>Welcome, <strong id="customerName">Customer</strong></p>
 <p>Email: <span id="customerEmail"></span></p>
 <p>Phone: <span id="customerPhone"></span></p>
 </div>
 
-<!-- ADMIN DEPOSIT MANAGEMENT -->
-<div id="adminPanel" class="card hidden">
-<div class="admin-heading">
-<h2>Admin Deposit Management</h2>
-<p>HALSA IPE administrator area</p>
-</div>
-
-<p><strong>All customer deposits</strong></p>
-<p>Review deposit amounts, references, dates and payment statuses.</p>
-
-<button id="refreshAdminButton" onclick="loadAdminDeposits()">Refresh Deposit Records</button>
-
-<div id="adminDepositMessage" class="message hidden"></div>
-<div id="adminDepositList" class="deposit-info">
-Loading deposit records...
-</div>
-</div>
-
 <div class="card">
 <h2>My Wallet</h2>
-<p class="price" id="walletBalance">Loading...</p>
-<p>Your wallet balance</p>
+<div class="price" id="walletBalance">Loading...</div>
+<p>Your available wallet balance</p>
+<button onclick="navigate('deposit')">Deposit Funds</button>
 </div>
 
-<!-- CUSTOMER DEPOSIT PAGE -->
 <div class="card">
-<h2>Deposit Funds</h2>
-<p>Add money to your HALSA IPE wallet to pay for clearance services.</p>
+<h2>Your Dedicated Bank Account</h2>
+<div class="deposit-info">
+<p><strong>Bank:</strong> Not available yet</p>
+<p><strong>Account name:</strong> Not available yet</p>
+<p><strong>Account number:</strong></p>
+<div class="account-number">Not available yet</div>
+<span class="status">Payment integration pending</span>
+<p><small>Your personal account number will appear here after our payment partner is connected.</small></p>
+</div>
+<button class="secondary" onclick="navigate('history')">View Deposit History</button>
+</div>
+
+<div class="card">
+<h2>IPE Clearance</h2>
+<p>Clearance service price: <strong>₦400</strong></p>
+<p>Submit your IPE clearance request when the service becomes available.</p>
+<button onclick="navigate('ipe')">Go to IPE Clearance</button>
+</div>
+
+<div class="card">
+<h2>Customer Support</h2>
+<p>WhatsApp: <a href="https://wa.me/2349063128821">09063128821</a></p>
+<p>Phone: <a href="tel:+2348141249575">08141249575</a></p>
+<p>Email: <a href="mailto:hanifgayu4124@gmail.com">hanifgayu4124@gmail.com</a></p>
+</div>
+</section>
+
+<!-- IPE CLEARANCE PAGE -->
+<section id="ipePage" class="hidden">
+<div class="card">
+<h2 class="page-title">IPE Clearance</h2>
+<p>HALSA IPE Clearance Services</p>
+<div class="deposit-info">
+<p>Service price</p>
+<div class="price">₦400</div>
+<p>IPE clearance requests are not yet available. We are completing our service-provider integration.</p>
+<span class="status">Service coming soon</span>
+</div>
+<button class="secondary" onclick="navigate('home')">Return Home</button>
+</div>
+</section>
+
+<!-- DEPOSIT PAGE -->
+<section id="depositPage" class="hidden">
+<div class="card">
+<h2 class="page-title">Deposit Funds</h2>
+<p>Add money to your HALSA IPE wallet.</p>
 
 <label for="depositAmount"><strong>Deposit amount (₦)</strong></label>
 <input id="depositAmount" type="number" min="100" placeholder="Enter amount">
 
 <div class="deposit-info">
-<h3>Dedicated Bank Account</h3>
-<p>Your personal deposit account will appear here after payment integration is completed.</p>
+<h3>Your Dedicated Bank Account</h3>
 <p><strong>Bank:</strong> Not available yet</p>
 <p><strong>Account name:</strong> Not available yet</p>
-<p><strong>Account number:</strong> Not available yet</p>
+<p><strong>Account number:</strong></p>
+<div class="account-number">Not available yet</div>
 <span class="status">Payment integration pending</span>
+<p>Your personal account number will appear here when payment integration is completed.</p>
 </div>
 
 <p><strong>How deposits will work:</strong></p>
@@ -135,35 +184,45 @@ Loading deposit records...
 </ol>
 
 <button disabled>Deposits Coming Soon</button>
-<p><small>Bank transfers will become available after our payment partner is connected. Please do not transfer money to an unofficial account.</small></p>
+<p><small>Please do not transfer money to an unofficial account.</small></p>
 </div>
+</section>
 
-<!-- CUSTOMER DEPOSIT HISTORY -->
+<!-- DEPOSIT HISTORY PAGE -->
+<section id="historyPage" class="hidden">
 <div class="card">
-<h2>My Deposit History</h2>
+<h2 class="page-title">Deposit History</h2>
 <p>View your previous wallet deposits.</p>
-<div id="depositHistoryList" class="deposit-info">
-Loading deposit history...
+<div id="depositHistoryList" class="deposit-info">Loading deposit history...</div>
 </div>
-</div>
+</section>
 
+<!-- ADMIN DASHBOARD -->
+<section id="adminPage" class="hidden">
 <div class="card">
-<h2>IPE Clearance</h2>
-<p>Service price: <strong>₦400</strong></p>
-<p>IPE clearance requests will be available after the service provider integration is completed.</p>
+<div class="admin-heading">
+<h2>Admin Dashboard</h2>
+<p>HALSA IPE administrator area</p>
 </div>
 
-<div class="card">
-<h2>Customer Support</h2>
-<p>WhatsApp: <a href="https://wa.me/2349063128821">09063128821</a></p>
-<p>Phone: <a href="tel:+2348141249575">08141249575</a></p>
-<p>Email: <a href="mailto:hanifgayu4124@gmail.com">hanifgayu4124@gmail.com</a></p>
-</div>
+<h3>Customer Management</h3>
+<p>Registered HALSA IPE customers</p>
+<button onclick="loadAdminCustomers()">Refresh Customer List</button>
+<div id="adminCustomerMessage" class="message hidden"></div>
+<div id="adminCustomerList" class="deposit-info">Customer records will appear here.</div>
 
-<button onclick="logout()">Logout</button>
+<hr style="border:0;border-top:1px solid #dce5ef;margin:22px 0">
+
+<h3>Deposit Management</h3>
+<p>Customer deposit transactions</p>
+<button onclick="loadAdminDeposits()">Refresh Deposit Records</button>
+<div id="adminDepositMessage" class="message hidden"></div>
+<div id="adminDepositList" class="deposit-info">Deposit records will appear here.</div>
+</div>
+</section>
+
 <div id="dashboardMessage" class="message hidden"></div>
 
-</div>
 </main>
 
 <footer>HALSA IPE — CLEARANCE SERVICES</footer>
@@ -173,6 +232,9 @@ const SUPABASE_URL = "https://nydkdbbgyobusllnxhfo.supabase.co";
 const SUPABASE_KEY = "sb_publishable_l_Z-fdh9ZDVJJLK1N-OJLA___nWMudO";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let isAdminUser = false;
 
 function showMessage(id, message) {
   const box = document.getElementById(id);
@@ -188,6 +250,44 @@ function showForm(type) {
   document.getElementById("registerForm").classList.toggle("hidden", type !== "register");
   document.getElementById("loginForm").classList.toggle("hidden", type !== "login");
   hideMessage("authMessage");
+}
+
+function toggleMenu() {
+  document.getElementById("menuPanel").classList.toggle("hidden");
+  document.getElementById("menuOverlay").classList.toggle("hidden");
+}
+
+function closeMenu() {
+  document.getElementById("menuPanel").classList.add("hidden");
+  document.getElementById("menuOverlay").classList.add("hidden");
+}
+
+function navigate(page) {
+  closeMenu();
+
+  const pages = ["home", "ipe", "deposit", "history", "admin"];
+
+  pages.forEach(name => {
+    document.getElementById(name + "Page").classList.add("hidden");
+  });
+
+  if (page === "admin" && !isAdminUser) {
+    showMessage("dashboardMessage", "You do not have permission to access the admin dashboard.");
+    return;
+  }
+
+  document.getElementById(page + "Page").classList.remove("hidden");
+
+  if (page === "history" && currentUser) {
+    loadDepositHistory(currentUser.id);
+  }
+
+  if (page === "admin" && isAdminUser) {
+    loadAdminCustomers();
+    loadAdminDeposits();
+  }
+
+  window.scrollTo(0, 0);
 }
 
 async function register() {
@@ -253,11 +353,7 @@ async function login() {
   button.textContent = "Logging in...";
 
   try {
-    const { data, error } = await db.auth.signInWithPassword({
-      email,
-      password
-    });
-
+    const { error } = await db.auth.signInWithPassword({ email, password });
     if (error) throw error;
     await loadDashboard();
   } catch (error) {
@@ -295,18 +391,16 @@ async function loadDepositHistory(userId) {
 
       const amount = document.createElement("div");
       amount.className = "history-amount";
-      amount.textContent = "₦" +
-        (Number(deposit.amount_kobo || 0) / 100).toLocaleString("en-NG", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        });
+      amount.textContent = "₦" + (Number(deposit.amount_kobo || 0) / 100).toLocaleString("en-NG", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
 
       const status = document.createElement("p");
       status.textContent = "Status: " + (deposit.status || "Unknown");
 
       const reference = document.createElement("p");
-      reference.textContent =
-        "Reference: " + (deposit.payment_reference || "Not available");
+      reference.textContent = "Reference: " + (deposit.payment_reference || "Not available");
 
       const date = document.createElement("p");
       date.textContent = deposit.created_at
@@ -316,29 +410,87 @@ async function loadDepositHistory(userId) {
       item.append(amount, status, reference, date);
       box.appendChild(item);
     });
-
   } catch (error) {
     console.error("Deposit history error:", error);
     box.textContent = "Unable to load deposit history. Please try again.";
   }
 }
 
+async function verifyAdmin() {
+  const { data: { user }, error } = await db.auth.getUser();
+
+  if (error || !user || user.app_metadata?.role !== "admin") {
+    throw new Error("Admin permission not found. Please log out and log in again.");
+  }
+
+  return user;
+}
+
+async function loadAdminCustomers() {
+  const box = document.getElementById("adminCustomerList");
+  const button = document.querySelector("#adminPage button");
+
+  box.textContent = "Loading customer records...";
+  hideMessage("adminCustomerMessage");
+
+  try {
+    await verifyAdmin();
+
+    const { data, error } = await db
+      .from("profiles")
+      .select("id, full_name, phone, created_at")
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      box.textContent = "No customer records found.";
+      return;
+    }
+
+    box.replaceChildren();
+
+    data.forEach(customer => {
+      const item = document.createElement("div");
+      item.className = "admin-item";
+
+      const name = document.createElement("p");
+      name.textContent = "Name: " + (customer.full_name || "Not provided");
+
+      const phone = document.createElement("p");
+      phone.textContent = "Phone: " + (customer.phone || "Not provided");
+
+      const id = document.createElement("p");
+      id.textContent = "Customer ID: " + customer.id;
+
+      const date = document.createElement("p");
+      date.textContent = customer.created_at
+        ? "Registration date: " + new Date(customer.created_at).toLocaleString("en-NG")
+        : "Registration date unavailable";
+
+      item.append(name, phone, id, date);
+      box.appendChild(item);
+    });
+
+    showMessage("adminCustomerMessage", "Showing " + data.length + " customer profile(s).");
+  } catch (error) {
+    console.error("Admin customer error:", error);
+    box.textContent = "Unable to load customer records.";
+    showMessage("adminCustomerMessage", error.message || "Please check admin permissions.");
+  }
+}
+
 async function loadAdminDeposits() {
   const box = document.getElementById("adminDepositList");
-  const button = document.getElementById("refreshAdminButton");
+  const button = document.querySelectorAll("#adminPage button")[1];
 
   box.textContent = "Loading deposit records...";
   hideMessage("adminDepositMessage");
-  button.disabled = true;
-  button.textContent = "Refreshing...";
+  if (button) button.disabled = true;
 
   try {
-    // Confirm the current signed-in user still has the admin role.
-    const { data: { user }, error: userError } = await db.auth.getUser();
-
-    if (userError || !user || user.app_metadata?.role !== "admin") {
-      throw new Error("Admin permission not found. Please log out and log in again.");
-    }
+    await verifyAdmin();
 
     const { data: deposits, error } = await db
       .from("deposits")
@@ -353,7 +505,6 @@ async function loadAdminDeposits() {
       return;
     }
 
-    // Look up customer profile details separately.
     const customerIds = [...new Set(deposits.map(item => item.user_id).filter(Boolean))];
     let profilesById = {};
 
@@ -364,11 +515,7 @@ async function loadAdminDeposits() {
         .in("id", customerIds);
 
       if (!profileError && profiles) {
-        profiles.forEach(profile => {
-          profilesById[profile.id] = profile;
-        });
-      } else if (profileError) {
-        console.warn("Customer profile details unavailable:", profileError);
+        profiles.forEach(profile => profilesById[profile.id] = profile);
       }
     }
 
@@ -377,58 +524,36 @@ async function loadAdminDeposits() {
     deposits.forEach(deposit => {
       const item = document.createElement("div");
       item.className = "admin-item";
-
       const profile = profilesById[deposit.user_id] || {};
-      const amount = Number(deposit.amount_kobo || 0) / 100;
 
-      const name = document.createElement("p");
-      name.innerHTML = '<span class="admin-label">Customer:</span> ';
-      name.appendChild(document.createTextNode(profile.full_name || "Name unavailable"));
+      const fields = [
+        ["Customer", profile.full_name || "Name unavailable"],
+        ["Phone", profile.phone || "Not available"],
+        ["Customer ID", deposit.user_id || "Not available"],
+        ["Amount", "₦" + (Number(deposit.amount_kobo || 0) / 100).toLocaleString("en-NG", {minimumFractionDigits:2, maximumFractionDigits:2})],
+        ["Payment reference", deposit.payment_reference || "Not available"],
+        ["Status", deposit.status || "Unknown"],
+        ["Date", deposit.created_at ? new Date(deposit.created_at).toLocaleString("en-NG") : "Not available"]
+      ];
 
-      const phone = document.createElement("p");
-      phone.innerHTML = '<span class="admin-label">Phone:</span> ';
-      phone.appendChild(document.createTextNode(profile.phone || "Not available"));
+      fields.forEach(([label, value]) => {
+        const line = document.createElement("p");
+        const strong = document.createElement("strong");
+        strong.textContent = label + ": ";
+        line.append(strong, document.createTextNode(value));
+        item.appendChild(line);
+      });
 
-      const userId = document.createElement("p");
-      userId.innerHTML = '<span class="admin-label">Customer ID:</span> ';
-      userId.appendChild(document.createTextNode(deposit.user_id || "Not available"));
-
-      const amountLine = document.createElement("p");
-      amountLine.innerHTML = '<span class="admin-label">Amount:</span> ';
-      amountLine.appendChild(document.createTextNode("₦" + amount.toLocaleString("en-NG", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      })));
-
-      const reference = document.createElement("p");
-      reference.innerHTML = '<span class="admin-label">Payment reference:</span> ';
-      reference.appendChild(document.createTextNode(deposit.payment_reference || "Not available"));
-
-      const status = document.createElement("p");
-      status.innerHTML = '<span class="admin-label">Status:</span> ';
-      status.appendChild(document.createTextNode(deposit.status || "Unknown"));
-
-      const date = document.createElement("p");
-      date.innerHTML = '<span class="admin-label">Date:</span> ';
-      date.appendChild(document.createTextNode(
-        deposit.created_at
-          ? new Date(deposit.created_at).toLocaleString("en-NG")
-          : "Not available"
-      ));
-
-      item.append(name, phone, userId, amountLine, reference, status, date);
       box.appendChild(item);
     });
 
     showMessage("adminDepositMessage", "Showing " + deposits.length + " deposit record(s).");
-
   } catch (error) {
-    console.error("Admin deposits error:", error);
+    console.error("Admin deposit error:", error);
     box.textContent = "Unable to load deposit records.";
-    showMessage("adminDepositMessage", error.message || "Please check your admin access and database permissions.");
+    showMessage("adminDepositMessage", error.message || "Please check admin permissions.");
   } finally {
-    button.disabled = false;
-    button.textContent = "Refresh Deposit Records";
+    if (button) button.disabled = false;
   }
 }
 
@@ -436,99 +561,14 @@ async function loadDashboard() {
   const { data: { user }, error: userError } = await db.auth.getUser();
 
   if (userError || !user) {
-    showForm("login");
-    document.getElementById("dashboard").classList.add("hidden");
     document.getElementById("authArea").classList.remove("hidden");
+    document.getElementById("menuButton").classList.add("hidden");
     return;
   }
+
+  currentUser = user;
+  isAdminUser = user.app_metadata?.role === "admin";
 
   document.getElementById("authArea").classList.add("hidden");
-  document.getElementById("dashboard").classList.remove("hidden");
-
-  // Show the admin panel only for an account with the admin role.
-  const isAdmin = user.app_metadata?.role === "admin";
-  document.getElementById("adminPanel").classList.toggle("hidden", !isAdmin);
-
-  const fullName = user.user_metadata?.full_name || "";
-  const phone = user.user_metadata?.phone || "";
-
-  if (fullName || phone) {
-    const updates = {};
-    if (fullName) updates.full_name = fullName;
-    if (phone) updates.phone = phone;
-
-    const { error } = await db.from("profiles")
-      .update(updates)
-      .eq("id", user.id);
-
-    if (error) console.error("Profile save error:", error);
-  }
-
-  const { data: profile, error: profileError } = await db.from("profiles")
-    .select("full_name, phone")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  document.getElementById("customerName").textContent =
-    profile?.full_name || fullName || "Customer";
-
-  document.getElementById("customerEmail").textContent = user.email || "";
-
-  document.getElementById("customerPhone").textContent =
-    profile?.phone || phone || "Not provided";
-
-  const { data: wallet, error: walletError } = await db.from("wallets")
-    .select("balance_kobo")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (walletError) {
-    console.error("Wallet loading error:", walletError);
-    document.getElementById("walletBalance").textContent = "Unavailable";
-  } else {
-    const amount = Number(wallet?.balance_kobo || 0) / 100;
-    document.getElementById("walletBalance").textContent =
-      "₦" + amount.toLocaleString("en-NG", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-  }
-
-  await loadDepositHistory(user.id);
-
-  if (isAdmin) {
-    await loadAdminDeposits();
-  }
-}
-
-async function logout() {
-  const { error } = await db.auth.signOut();
-
-  if (error) {
-    showMessage("dashboardMessage", error.message);
-    return;
-  }
-
-  document.getElementById("dashboard").classList.add("hidden");
-  document.getElementById("adminPanel").classList.add("hidden");
-  document.getElementById("authArea").classList.remove("hidden");
-  showForm("login");
-  showMessage("authMessage", "You have logged out successfully.");
-}
-
-(async function start() {
-  const { data: { session } } = await db.auth.getSession();
-  if (session) await loadDashboard();
-})();
-
-db.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_OUT") {
-    document.getElementById("dashboard").classList.add("hidden");
-    document.getElementById("adminPanel").classList.add("hidden");
-    document.getElementById("authArea").classList.remove("hidden");
-  }
-});
-</script>
-
-</body>
-</html>
+  document.getElementById("menuButton").classList.remove("hidden");
+  document.getElementById("adminMen
