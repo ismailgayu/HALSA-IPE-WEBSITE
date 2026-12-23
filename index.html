@@ -282,4 +282,34 @@ db.auth.onAuthStateChange((event, session) => {
 </script>
 
 </body>
+</html>}
+
+async function logout() {
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    showMessage("dashboardMessage", error.message);
+    return;
+  }
+
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("authArea").classList.remove("hidden");
+  showForm("login");
+  showMessage("authMessage", "You have logged out successfully.");
+}
+
+(async function start() {
+  const { data: { session } } = await db.auth.getSession();
+  if (session) await loadDashboard();
+})();
+
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("authArea").classList.remove("hidden");
+  }
+});
+</script>
+
+</body>
 </html>
