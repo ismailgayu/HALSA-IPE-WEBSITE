@@ -360,3 +360,89 @@ async function loadAdminDeposits() {
         ["Customer ID", deposit.user_id || "Not available"],
         ["Amount", "₦" + (Number(deposit.amount_kobo || 0) / 100).toLocaleString("en-NG", {minimumFractionDigits:2, maximumFractionDigits:2})],
         ["Payment reference
+", deposit.payment_reference || "Not available"],
+        ["Status", deposit.status || "Pending"],
+        ["Date", deposit.created_at ? new Date(deposit.created_at).toLocaleString("en-NG") : "Not available"]
+      ];
+
+      fields.forEach(([label,value]) => {
+        const p = document.createElement("p");
+        const strong = document.createElement("strong");
+        strong.textContent = label + ": ";
+        p.append(strong, document.createTextNode(String(value)));
+        item.appendChild(p);
+      });
+
+      box.appendChild(item);
+    });
+
+    showMessage("adminDepositMessage", "Showing " + deposits.length + " deposit record(s).");
+  } catch (error) {
+    console.error("Admin deposit error:", error);
+    box.textContent = "Unable to load deposit records.";
+    showMessage("adminDepositMessage", error.message || "Please check admin permissions.");
+  }
+}
+
+async function logout() {
+  closeMenu();
+
+  if (db) {
+    const {error} = await db.auth.signOut();
+    if (error) {
+      showMessage("dashboardMessage", error.message);
+      return;
+    }
+  }
+
+  currentUser = null;
+  isAdminUser = false;
+  document.getElementById("authArea").classList.remove("hidden");
+  document.getElementById("menuButton").classList.add("hidden");
+  document.getElementById("adminMenuButton").classList.add("hidden");
+
+  ["home","ipe","deposit","history","admin"].forEach(name => {
+    document.getElementById(name + "Page").classList.add("hidden");
+  });
+
+  showForm("register");
+  window.scrollTo(0,0);
+}
+
+async function initializeApp() {
+  try {
+    if (!window.supabase || !window.supabase.createClient) {
+      throw new Error("Supabase library did not load. Please refresh.");
+    }
+
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const {data, error} = await db.auth.getSession();
+    if (error) throw error;
+
+    if (data.session) {
+      await loadDashboard();
+    } else {
+      document.getElementById("authArea").classList.remove("hidden");
+      showForm("register");
+    }
+  } catch (error) {
+    console.error("HALSA IPE startup error:", error);
+    showMessage("authMessage", "Website connection error: " + error.message);
+  }
+}
+
+window.showForm = showForm;
+window.toggleMenu = toggleMenu;
+window.closeMenu = closeMenu;
+window.navigate = navigate;
+window.register = register;
+window.login = login;
+window.logout = logout;
+window.loadAdminCustomers = loadAdminCustomers;
+window.loadAdminDeposits = loadAdminDeposits;
+
+initializeApp();
+</script>
+</body>
+</html>
